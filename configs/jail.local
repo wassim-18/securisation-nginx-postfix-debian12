@@ -1,0 +1,13 @@
+# /etc/fail2ban/jail.local
+# Basé sur le lab: jail nginx-http-auth + postfix :contentReference[oaicite:20]{index=20}
+
+[nginx-http-auth]
+enabled = true
+logpath = /var/log/nginx/error.log
+maxretry = 3
+
+[postfix]
+enabled = true
+logpath = /var/log/mail.log
+maxretry = 3
+bantime = 1h

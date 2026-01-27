@@ -1,0 +1,31 @@
+# /etc/postfix/main.cf
+# Basé sur le lab: anti-open-relay + TLS + SASL :contentReference[oaicite:8]{index=8}
+
+# Identité (adapte à ton domaine)
+myhostname = mail.exemple.com
+myorigin = /etc/mailname
+
+# Réception locale (anti-open relay)
+mydestination = localhost  # :contentReference[oaicite:9]{index=9}
+mynetworks = 127.0.0.0/8   # :contentReference[oaicite:10]{index=10}
+
+# Restrictions destinataires (anti-open relay)
+smtpd_recipient_restrictions =
+    permit_mynetworks,
+    reject_unauth_destination  # :contentReference[oaicite:11]{index=11}
+
+# Interfaces/Protocoles
+inet_interfaces = all
+inet_protocols = all
+
+# TLS (certificat autosigné du lab)
+smtpd_tls_cert_file=/etc/ssl/certs/postfix.pem    # :contentReference[oaicite:12]{index=12}
+smtpd_tls_key_file=/etc/ssl/private/postfix.key   # :contentReference[oaicite:13]{index=13}
+smtpd_use_tls=yes                                 # :contentReference[oaicite:14]{index=14}
+smtpd_tls_security_level=may                      # :contentReference[oaicite:15]{index=15}
+smtp_tls_security_level=may                       # :contentReference[oaicite:16]{index=16}
+
+# SASL (auth SMTP)
+smtpd_sasl_auth_enable = yes                      # :contentReference[oaicite:17]{index=17}
+smtpd_sasl_security_options = noanonymous         # :contentReference[oaicite:18]{index=18}
+smtpd_sasl_tls_security_options = noanonymous     # :contentReference[oaicite:19]{index=19}

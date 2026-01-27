@@ -1,0 +1,134 @@
+🔴 Tests d’attaque & Validation de sécurité
+
+Cette section présente les attaques simulées et les mécanismes de défense validés dans le cadre du projet.
+
+1️⃣ Scan réseau (Reconnaissance)
+🎯 Objectif
+
+Identifier les ports ouverts et services exposés.
+
+🛠️ Outil
+
+nmap
+
+Commande
+nmap -sS -sV -p- 192.168.1.10
+
+Résultat attendu
+Port	Service	Statut
+22	SSH	Open
+80	HTTP	Open
+443	HTTPS	Open
+25	SMTP	Open
+465	SMTPS	Open
+587	SMTP	Open
+
+➡️ Aucun port inutile exposé.
+
+2️⃣ Attaque Brute Force SMTP (Postfix)
+🎯 Objectif
+
+Tester la résistance contre les tentatives d’authentification.
+
+🛠️ Outil
+
+hydra
+
+Commande
+hydra -l testuser -P rockyou.txt smtp://192.168.1.10 -s 587
+
+Protection active
+
+✔ Fail2Ban
+✔ SASL
+✔ Bannissement IP automatique
+
+Vérification
+sudo fail2ban-client status postfix
+
+
+➡️ L’IP attaquante est bloquée après 3 tentatives.
+
+3️⃣ Attaque Brute Force HTTP (NGINX)
+🎯 Objectif
+
+Tester les protections contre les attaques sur authentification web.
+
+🛠️ Outil
+
+hydra
+
+Commande
+hydra -l admin -P rockyou.txt http-get://192.168.1.10/login
+
+Protection active
+
+✔ Fail2Ban (nginx-http-auth)
+✔ Rate Limiting
+
+Vérification
+sudo fail2ban-client status nginx-http-auth
+
+4️⃣ Attaque DoS léger (Flood HTTP)
+🎯 Objectif
+
+Tester la résistance contre le flood.
+
+🛠️ Outil
+
+ab (Apache Bench)
+
+Commande
+ab -n 5000 -c 200 http://192.168.1.10/
+
+Protection active
+
+✔ limit_req_zone
+✔ burst control
+
+Résultat
+
+➡️ Requêtes bloquées automatiquement
+➡️ Erreurs 503 détectées (protection active)
+
+5️⃣ Test TLS / SSL
+🎯 Objectif
+
+Vérifier le chiffrement.
+
+🛠️ Outil
+
+openssl
+
+Commande SMTP
+openssl s_client -connect 192.168.1.10:587 -starttls smtp
+
+Commande HTTPS
+openssl s_client -connect 192.168.1.10:443
+
+Résultat
+
+✔ TLS actif
+✔ Certificat valide
+✔ Chiffrement fonctionnel
+
+6️⃣ Analyse des logs (Forensic)
+🎯 Objectif
+
+Tracer les attaques.
+
+Commandes
+sudo tail -f /var/log/nginx/error.log
+sudo tail -f /var/log/mail.log
+sudo journalctl -u fail2ban
+
+
+➡️ Toutes les tentatives sont journalisées.
+
+📊 Résumé des attaques simulées
+Type	Outil	Protection	Résultat
+Scan	Nmap	Firewall	OK
+Brute SMTP	Hydra	Fail2Ban	Bloqué
+Brute HTTP	Hydra	Fail2Ban	Bloqué
+DoS	ab	Rate limit	Limité
+MITM	TLS	SSL	Sécurisé
