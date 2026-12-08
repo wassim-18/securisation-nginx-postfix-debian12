@@ -1,230 +1,36 @@
-📌 Projet : Sécurisation NGINX \& Postfix sous Debian 12
+# Debian 12 : durcir NGINX et Postfix
 
-🔐 Description
+**Un laboratoire pour protéger deux services différents sans mélanger leurs contrôles :** NGINX sert le Web, Postfix traite la messagerie et Fail2Ban lit les journaux associés.
 
+```mermaid
+flowchart LR
+    W["Trafic Web"] --> N["NGINX"]
+    M["Trafic SMTP"] --> P["Postfix"]
+    N --> J["Journaux de service"]
+    P --> J
+    J --> F["Fail2Ban"]
+```
 
+## Ce que montrent les fichiers
 
-Ce projet présente la mise en place et la sécurisation d’un serveur Web (NGINX) et Mail (Postfix) sous Debian 12, dans un contexte pédagogique orienté cybersécurité.
+| Contrôle | Présence dans le dépôt | Point à confirmer au déploiement |
+|---|---|---|
+| NGINX | [Configuration principale](configs/nginx.conf) avec masquage de version et journaux | Configurer et valider HTTPS dans le site virtuel |
+| Limitation de débit | [Déclaration d’une zone](configs/limit.conf) | La zone ne limite rien seule : la référencer dans le site ou l’emplacement à protéger |
+| Relais SMTP | [Configuration Postfix](configs/postfix-main.cf) avec restrictions de destination | Vérifier le périmètre des réseaux autorisés et les destinations réellement acceptées |
+| TLS et SASL | Chemins de certificat de laboratoire, TLS opportuniste (`may`) et option SASL | TLS n’est pas imposé par cet exemple; l’activation SASL ne remplace pas le paramétrage du mécanisme d’authentification |
+| Fail2Ban | [Deux profils](configs/jail.local) pour NGINX et Postfix | Adapter les chemins de journaux et confirmer que les profils démarrent |
 
+## Vérifications sur une machine de laboratoire
 
+Adapter les exemples plutôt que d’écraser une configuration active. Sauvegarder les fichiers en place, vérifier les chemins et les commentaires des extraits, et confirmer que le certificat de test et les services attendus sont présents.
 
-L’objectif est de déployer des services fiables, chiffrés et protégés contre les attaques courantes (DoS, brute-force, spam, open relay, etc.).
+```bash
+sudo nginx -t
+sudo postfix check
+sudo fail2ban-client status
+```
 
+Ensuite, contrôler que le site répond, que la session SMTP de test annonce les fonctions attendues et que les journaux de service sont lisibles. L’installation en production, l’émission d’un certificat public et l’intégration complète de l’authentification ne sont pas fournies par ces fichiers seuls.
 
-
-🎯 Objectifs
-
-
-
-Installer et sécuriser un serveur web NGINX
-
-
-
-Configurer HTTPS avec Certbot
-
-
-
-Sécuriser un serveur de messagerie Postfix
-
-
-
-Activer TLS et l’authentification SMTP
-
-
-
-Configurer un pare-feu restrictif (UFW)
-
-
-
-Mettre en place Fail2Ban
-
-
-
-Vérifier la conformité et la sécurité des services
-
-
-
-🛠️ Technologies utilisées
-
-
-
-OS : Debian 12
-
-
-
-Serveur Web : NGINX
-
-
-
-Serveur Mail : Postfix
-
-
-
-Sécurité :
-
-
-
-TLS / SSL
-
-
-
-UFW
-
-
-
-Fail2Ban
-
-
-
-SASL
-
-
-
-Certificats : Certbot / OpenSSL
-
-
-
-📂 Structure du projet
-
-securisation-nginx-postfix/
-
-│
-
-├── docs/
-
-│   └── laboratoire.pdf / docx
-
-│
-
-├── configs/
-
-│   ├── nginx.conf
-
-│   ├── postfix-main.cf
-
-│   └── jail.local
-
-│
-
-└── README.md
-
-
-
-🚀 Fonctionnalités mises en place
-
-✅ NGINX
-
-
-
-Masquage de version
-
-
-
-HTTPS (Let’s Encrypt)
-
-
-
-En-têtes de sécurité
-
-
-
-Anti-DoS (rate limiting)
-
-
-
-Pare-feu UFW
-
-
-
-✅ Postfix
-
-
-
-Désactivation Open Relay
-
-
-
-Chiffrement TLS
-
-
-
-Authentification SASL
-
-
-
-Ports sécurisés
-
-
-
-Protection Fail2Ban
-
-
-
-🔍 Sécurité appliquée
-
-Composant	Protection
-
-Web	HTTPS + Headers + Rate limit
-
-Mail	TLS + SASL + Anti-relay
-
-Réseau	UFW restrictif
-
-Intrusion	Fail2Ban
-
-📊 Vérifications
-
-
-
-Commandes utilisées :
-
-
-
-systemctl status nginx
-
-systemctl status postfix
-
-fail2ban-client status
-
-ufw status
-
-
-
-
-
-Analyse des logs :
-
-
-
-tail -f /var/log/nginx/access.log
-
-tail -f /var/log/mail.log
-
-
-
-📚 Documentation
-
-
-
-Le rapport complet du laboratoire est disponible dans :
-
-
-
-/docs/Laboratoire-Securisation\_Nginx\_et\_POSTFIX\_sous\_Debian\_12.docx
-
-
-
-👨‍💻 Auteur
-
-
-
-Wassim Ben Younes
-
-Étudiant — Infrastructure informatique \& Cybersécurité
-
-📍 Québec, Canada
-
-
-
-GitHub : https://github.com/wassim-18
-
+**Périmètre :** exemples issus d’un laboratoire pédagogique, relus sans redéploiement.
